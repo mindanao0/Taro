@@ -97,9 +97,6 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .dc.stack:nth-child(3n+1){--o:-1}.dc.stack:nth-child(3n){--o:1}
 .deck-btn span.t{color:var(--gold);font-weight:500}
 
-.deck-choice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:0;padding:0;border:0}
-.deck-choice label{color:var(--dim)} .deck-choice select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-height:44px;max-width:100%}
-.deck-choice .note{flex-basis:100%}
 /* session */
 .recap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;padding:32px 0 20px;border-bottom:1px solid var(--line)}
 .rq{margin:0;font:400 clamp(1.5rem,3vw,2.2rem)/1.3 var(--display)}
@@ -254,11 +251,7 @@ dialog::backdrop{background:#000c}
   <form class="ask" id="ask">
     <input class="q" id="q" type="text" aria-label="คำถามของฉัน" placeholder="คุณอยากถามอะไรกับไพ่" autocomplete="off">
     <fieldset class="picks" id="spreads"><legend class="sr">รูปแบบการวาง</legend></fieldset>
-    <div class="deck-choice">
-      <label for="deck-choice">สำรับไพ่</label>
-      <select id="deck-choice" aria-describedby="deck-help"><option value="gothic-ivory-rose">Gothic Ivory Rose · กอทิก</option><option value="christmas-wish">Christmas Wish · คริสต์มาส</option></select>
-      <p id="deck-help" class="note">เลือกภาพที่ชอบ ทั้งสองสำรับใช้ความหมายไพ่ชุดเดียวกัน · <a class="link" href="./christmas-wish/">รู้จัก Christmas Wish</a></p>
-    </div>
+    <p class="note">สำรับที่ใช้ตอนนี้: <strong id="active-deck">Gothic Ivory Rose</strong> · <a class="link" href="./christmas-wish/">รู้จัก Christmas Wish</a></p>
     <label class="switch"><input type="checkbox" id="rev"> ให้มีไพ่กลับหัว</label>
     <button class="deck-btn" type="submit" id="deckbtn">
       <span class="deck" id="deckstage" aria-hidden="true"><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i></span>
@@ -306,7 +299,7 @@ dialog::backdrop{background:#000c}
 <dialog id="dlg"><button class="x" id="dx" aria-label="ปิด">✕</button><div id="dbody"></div></dialog>
 
 <script type="module">
-import {DECKS, initialDeck, artFor} from './scripts/deck-art.mjs';
+import {DECKS, seasonalDeck, artFor} from './scripts/deck-art.mjs';
 import {meaningFor, randomBelow, shuffled} from './scripts/reading-core.mjs';
 import {frameFor, bridgeFor, pairReadings, POSITIONS} from './scripts/reading-guide.mjs';
 
@@ -314,12 +307,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS = [['', 'ทั้งหมด'], ['major', 'ไพ่ใหญ่'], ['wands', 'ไม้เท้า'], ['cups', 'ถ้วย'], ['swords', 'ดาบ'], ['pentacles', 'เหรียญ']];
 let canonicalCards, cards, byId, spreads, PM, reading, shown = new Set(), cat = '';
-let preference;
-try { preference = localStorage.getItem('taro.deck'); } catch {}
-let deckId = initialDeck(new URLSearchParams(location.search).get('deck'), preference);
+let deckId = seasonalDeck();
 function applyDeck() {
   const deck = DECKS[deckId];
-  $('deck-choice').value = deckId;
+  $('active-deck').textContent = deck.name;
   $('catalog-deck').textContent = deck.name;
   document.documentElement.style.setProperty('--back', 'url("' + deck.back + '")');
   document.documentElement.style.setProperty('--card-aspect', String(1 / deck.heightPerWidth));
@@ -347,6 +338,7 @@ const nameOf = c => `${c.name_en} ${c.name_th}`;
 /* ---------- views ---------- */
 const views = {read: 'n-read', cat: 'n-cat'};
 function show(name) {
+  refreshSeason();
   for (const [k, b] of Object.entries(views)) {
     $(k).hidden = k !== name;
     k === name ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current');
@@ -354,8 +346,9 @@ function show(name) {
 }
 for (const [k, b] of Object.entries(views)) $(b).onclick = () => { show(k); if (k === 'read' && pk) fitFan(); };
 function toHome() {
-  pk = null; show('read');
-  $('pick').hidden = $('session').hidden = true; $('ask').hidden = false; scrollTo(0, 0);
+  pk = null;
+  $('pick').hidden = $('session').hidden = true; $('ask').hidden = false;
+  show('read'); scrollTo(0, 0);
 }
 // Picking and reading are one history step, so the phone's Back gesture returns to the start instead of leaving the site.
 const leave = () => history.state?.v ? history.back() : toHome();
@@ -604,6 +597,7 @@ $('fan').addEventListener('focusin', e => {
   cancelAnimationFrame(wheel.raf); wheel.v = 0;
 });
 function startPick() {
+  refreshSeason();
   enter();
   const sp = chosen();
   pk = {deckId, order: shuffled(cards.map(c => c.id)), picks: Array(sp.positions.length).fill(null), sp, question: $('q').value, reversed: $('rev').checked};
@@ -736,15 +730,18 @@ $('cats').onclick = e => { if (e.target.dataset.k != null) { cat = e.target.data
 $('grid').onclick = e => { const b = e.target.closest('.tile'); if (b) detail(byId[b.dataset.id]); };
 $('s').oninput = renderCat;
 renderCat();
-$('deck-choice').addEventListener('change', e => {
-  if (pk || (reading && !$('session').hidden)) { $('deck-choice').value = deckId; return; }
-  deckId = initialDeck(e.target.value, null);
-  try { localStorage.setItem('taro.deck', deckId); } catch {}
-  const url = new URL(location.href);
-  if (url.searchParams.has('deck')) { url.searchParams.set('deck', deckId); history.replaceState(history.state, '', url); }
+// Keep artwork fixed while a reading is active, even over Bangkok midnight.
+function refreshSeason() {
+  if (pk || (reading && !$('session').hidden) || $('dlg').open) return;
+  const next = seasonalDeck();
+  if (deckId === next) return;
+  deckId = next;
   applyDeck();
-  renderCat(); dealDeck(true);
-});
+  renderCat(); dealDeck(false);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSeason(); });
+addEventListener('focus', refreshSeason);
+addEventListener('pageshow', refreshSeason);
 </script>
 <!-- Cloudflare Web Analytics -->
 <script>
