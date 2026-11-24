@@ -86,7 +86,7 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .switch input{accent-color:var(--gold);width:18px;height:18px}
 .deck-btn{display:flex;flex-direction:column;align-items:center;gap:22px;margin-top:10px}
 .deck{position:relative;display:block;width:min(560px,88vw);height:196px}   /* 196 = what dealDeck() computes for the default 3-card spread (60*1.6*1.79+24); JS overrides it, so starting here avoids a 64px jump on load */
-.dc{position:absolute;left:0;top:0;width:var(--w);aspect-ratio:937/1678;background:var(--back) center/100% 100%;box-shadow:0 12px 20px -10px #000;will-change:transform;backface-visibility:hidden;
+.dc{position:absolute;left:0;top:0;width:var(--w);aspect-ratio:var(--card-aspect,937/1678);background:var(--back) center/100% 100%;box-shadow:0 12px 20px -10px #000;will-change:transform;backface-visibility:hidden;
   transform:translate(var(--x),calc(var(--y) + var(--l,0px))) rotate(var(--r));transition:transform .65s cubic-bezier(.2,.9,.2,1) var(--d,0ms),opacity .3s}
 .dc.gather{transition:transform .3s ease-in,opacity .3s}
 .deck-btn:hover .dc:not(.stack){--l:-7px}
@@ -97,6 +97,9 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .dc.stack:nth-child(3n+1){--o:-1}.dc.stack:nth-child(3n){--o:1}
 .deck-btn span.t{color:var(--gold);font-weight:500}
 
+.deck-choice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:0;padding:0;border:0}
+.deck-choice label{color:var(--dim)} .deck-choice select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-height:44px;max-width:100%}
+.deck-choice .note{flex-basis:100%}
 /* session */
 .recap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;padding:32px 0 20px;border-bottom:1px solid var(--line)}
 .rq{margin:0;font:400 clamp(1.5rem,3vw,2.2rem)/1.3 var(--display)}
@@ -107,7 +110,7 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .slot.deal{animation:deal .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--d)}
 @keyframes deal{from{transform:translate(var(--fx),var(--fy));opacity:0}to{transform:none;opacity:1}}
 .turn{perspective:900px}
-.card{display:block;position:relative;width:100%;aspect-ratio:937/1678;transform-style:preserve-3d;transition:transform .6s}
+.card{display:block;position:relative;width:100%;aspect-ratio:var(--card-aspect,937/1678);transform-style:preserve-3d;transition:transform .6s}
 .card[aria-pressed=true]{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 22px 44px -16px #000}
 .back{background:var(--back) center/100% 100%}
@@ -134,7 +137,7 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .pstep{margin:0;font:400 clamp(1.5rem,3vw,2.2rem)/1.3 var(--display)}
 .slots{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;margin:26px 0 0;padding:0}
 .slots li{display:grid;justify-items:center;gap:6px;width:92px;text-align:center;font-size:.78rem;line-height:1.3;color:var(--dim)}
-.sl{display:block;width:52px;aspect-ratio:937/1678;border:1px dashed #ffffff40}
+.sl{display:block;width:52px;aspect-ratio:var(--card-aspect,937/1678);border:1px dashed #ffffff40}
 .slots li.on .sl{border:0;background:var(--back) center/100% 100%;box-shadow:0 8px 18px -8px #000}
 .slots li.on .sl{cursor:pointer;transition:transform .18s} .slots li.on .sl:hover,.slots li.on .sl:focus-visible{transform:translateY(-4px)}
 .pickhead{position:relative}
@@ -147,7 +150,7 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .fanwrap.drag{cursor:grabbing}
 .fan{position:relative;margin:0 auto}
 /* The button keeps a fixed hit area; only its face (::before) lifts, so the card never slips away from the pointer. */
-.fc{position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:937/1678;background:none;
+.fc{position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:var(--card-aspect,937/1678);background:none;
   transform:translate(var(--x),var(--y)) rotate(var(--a));z-index:var(--z);transition:opacity .3s}
 .fc::before{content:'';position:absolute;inset:0;background:var(--back) center/100% 100%;box-shadow:0 10px 24px -8px #000;transform:translateY(var(--l,0px));transition:transform .15s}
 .fc:hover,.fc:focus-visible{--l:-26px;z-index:400}
@@ -199,7 +202,7 @@ h2{font:400 2rem/1.2 var(--display);margin:0 0 16px}
 .cats button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:40px 26px}
 .tile{text-align:left;display:block;width:100%}
-.tile img{display:block;width:100%;aspect-ratio:937/1678;object-fit:contain;background:#14110f;box-shadow:0 22px 44px -18px #000}
+.tile img{display:block;width:100%;aspect-ratio:var(--card-aspect,937/1678);object-fit:contain;background:#14110f;box-shadow:0 22px 44px -18px #000}
 .tile:hover img{outline:1px solid var(--gold);outline-offset:4px}
 .tile span{display:block;margin-top:14px;font:400 1.4rem/1.2 var(--display)}
 .tile b{display:block;font-weight:400;color:var(--dim);font-size:.9rem;line-height:1.5}
@@ -251,6 +254,11 @@ dialog::backdrop{background:#000c}
   <form class="ask" id="ask">
     <input class="q" id="q" type="text" aria-label="คำถามของฉัน" placeholder="คุณอยากถามอะไรกับไพ่" autocomplete="off">
     <fieldset class="picks" id="spreads"><legend class="sr">รูปแบบการวาง</legend></fieldset>
+    <div class="deck-choice">
+      <label for="deck-choice">สำรับไพ่</label>
+      <select id="deck-choice" aria-describedby="deck-help"><option value="gothic-ivory-rose">Gothic Ivory Rose · กอทิก</option><option value="christmas-wish">Christmas Wish · คริสต์มาส</option></select>
+      <p id="deck-help" class="note">เลือกภาพที่ชอบ ทั้งสองสำรับใช้ความหมายไพ่ชุดเดียวกัน · <a class="link" href="./christmas-wish/">รู้จัก Christmas Wish</a></p>
+    </div>
     <label class="switch"><input type="checkbox" id="rev"> ให้มีไพ่กลับหัว</label>
     <button class="deck-btn" type="submit" id="deckbtn">
       <span class="deck" id="deckstage" aria-hidden="true"><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i><i class="dc stack"></i></span>
@@ -284,7 +292,7 @@ dialog::backdrop{background:#000c}
 </section>
 
 <section id="cat" hidden>
-  <h2>ไพ่ทั้งสำรับ</h2>
+  <h2>ไพ่ทั้งสำรับ · <span id="catalog-deck">Gothic Ivory Rose</span></h2>
   <p class="note"><a href="cards/">อ่านความหมายไพ่ทั้ง 78 ใบแบบเต็มหน้า</a></p>
   <div class="finder">
     <input id="s" type="search" placeholder="ค้นหาชื่อไทย อังกฤษ หรือคำสำคัญ" aria-label="ค้นหาไพ่">
@@ -298,19 +306,32 @@ dialog::backdrop{background:#000c}
 <dialog id="dlg"><button class="x" id="dx" aria-label="ปิด">✕</button><div id="dbody"></div></dialog>
 
 <script type="module">
+import {DECKS, initialDeck, artFor} from './scripts/deck-art.mjs';
 import {meaningFor, randomBelow, shuffled} from './scripts/reading-core.mjs';
 import {frameFor, bridgeFor, pairReadings, POSITIONS} from './scripts/reading-guide.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS = [['', 'ทั้งหมด'], ['major', 'ไพ่ใหญ่'], ['wands', 'ไม้เท้า'], ['cups', 'ถ้วย'], ['swords', 'ดาบ'], ['pentacles', 'เหรียญ']];
-let cards, byId, spreads, PM, reading, shown = new Set(), cat = '';
+let canonicalCards, cards, byId, spreads, PM, reading, shown = new Set(), cat = '';
+let preference;
+try { preference = localStorage.getItem('taro.deck'); } catch {}
+let deckId = initialDeck(new URLSearchParams(location.search).get('deck'), preference);
+function applyDeck() {
+  const deck = DECKS[deckId];
+  $('deck-choice').value = deckId;
+  $('catalog-deck').textContent = deck.name;
+  document.documentElement.style.setProperty('--back', 'url("' + deck.back + '")');
+  document.documentElement.style.setProperty('--card-aspect', String(1 / deck.heightPerWidth));
+  cards = canonicalCards.map(c => artFor(deckId, c));
+  byId = Object.fromEntries(cards.map(c => [c.id, c]));
+}
 
 try {
   const [c, s, pm] = await Promise.all(['data/cards.public.json', 'data/spreads.json', 'data/position_meanings_major.json']
     .map(u => fetch(u).then(r => r.json()).catch(e => { if (!u.includes('position_meanings')) throw e; })));
   PM = pm;
-  cards = c.cards; spreads = s.spreads; byId = Object.fromEntries(cards.map(x => [x.id, x]));
+  canonicalCards = c.cards; spreads = s.spreads; applyDeck();
   $('rev').checked = s.default_reversed;
 } catch (e) {
   $('err').hidden = false;
@@ -349,7 +370,7 @@ document.addEventListener('click', e => {
 
 /* ---------- layout shared by glyphs and the table ---------- */
 function layout(sp, w) {
-  const h = w * 1.79, ux = w * 1.15, P = sp.positions;
+  const h = w * DECKS[deckId].heightPerWidth, ux = w * 1.15, P = sp.positions;
   const lbl = P.every(p => p.y === 0) ? w * 0.5 : 0;   // labels fit only in single-row spreads
   const uy = (h * 1.05) / 1.5;
   const x0 = Math.min(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y));
@@ -386,7 +407,7 @@ let dealT = 0;
 function dealDeck(animate) {
   const W = stage.clientWidth; if (!W) return;
   const P = chosen().positions, L = layout(chosen(), 60), h0 = L.H - L.lbl;
-  const s = Math.min(W / L.W, Math.max(220, Math.min(innerHeight * 0.45, 480)) / h0, 1.6), cw = 60 * s, ch = cw * 1.79;
+  const s = Math.min(W / L.W, Math.max(220, Math.min(innerHeight * 0.45, 480)) / h0, 1.6), cw = 60 * s, ch = cw * DECKS[deckId].heightPerWidth;
   const H = Math.max(h0 * s, ch) + 24;
   stage.style.height = H + 'px';
   const ox = (W - L.W * s) / 2, oy = (H - h0 * s) / 2, sx = (W - cw) / 2, sy = (H - ch) / 2;
@@ -546,7 +567,7 @@ function begin(rd) {
   reading = rd; shown = new Set();
   $('ask').hidden = true; $('pick').hidden = true; $('session').hidden = false;
   $('recap').innerHTML = `<p class="rq">${esc(rd.question) || 'ไม่ได้ตั้งคำถาม'}</p>
-    <p class="rm"><span>${esc(spreadOf(rd.spread_id).name_th)}</span><button class="link" id="again" type="button">เลือกใหม่</button></p>`;
+    <p class="rm"><span>${esc(DECKS[rd.deck_id].name)} · ${esc(spreadOf(rd.spread_id).name_th)}</span><button class="link" id="again" type="button">เลือกใหม่</button></p>`;
   renderTable(true); renderChapters();
   scrollTo(0, 0);
 }
@@ -580,7 +601,7 @@ const wheel = {th: 0, v: 0, raf: 0, last: 0, moved: false};
 function startPick() {
   enter();
   const sp = chosen();
-  pk = {order: shuffled(cards.map(c => c.id)), picks: Array(sp.positions.length).fill(null), sp, question: $('q').value, reversed: $('rev').checked};
+  pk = {deckId, order: shuffled(cards.map(c => c.id)), picks: Array(sp.positions.length).fill(null), sp, question: $('q').value, reversed: $('rev').checked};
   $('ask').hidden = true; $('pick').hidden = false;
   $('fan').innerHTML = cards.map((_, k) => `<button type="button" class="fc" data-k="${k}" aria-label="ไพ่คว่ำใบที่ ${k + 1} จาก ${cards.length}"></button>`).join('');
   renderPickHead();
@@ -592,7 +613,7 @@ function startPick() {
 function fitFan() {
   const W = $('fanwrap').clientWidth, n = cards.length, step = 2 * Math.PI / n;
   if (!W) return;   // hidden (e.g. user is in the catalog); refit when shown again
-  const cw = Math.max(64, Math.min(132, W / 13)), ch = cw * 1.79, R = cw * 0.5 / step;
+  const cw = Math.max(64, Math.min(132, W / 13)), ch = cw * DECKS[deckId].heightPerWidth, R = cw * 0.5 / step;
   const max = Math.min(Math.asin(Math.min(1, (W / 2 - cw / 2) / R)), 1.08);
   Object.assign(wheel, {W, step, cw, R, max});
   $('fan').style.cssText = `width:${W}px;height:${R * (1 - Math.cos(max)) + ch + 44}px;--cw:${cw}px`;
@@ -655,7 +676,7 @@ function finishPick() {
   clearTimeout(pk.timer);
   const {order, picks, sp, question, reversed} = pk;
   logQuestion(question, sp.id);
-  begin({schema_version: '1.0.0', deck_id: 'gothic-ivory-rose', spread_id: sp.id, question: String(question),
+  begin({schema_version: '1.0.0', deck_id: pk.deckId, spread_id: sp.id, question: String(question),
     created_at: new Date().toISOString(), reversed_enabled: Boolean(reversed),
     cards: picks.map((k, i) => ({card_id: order[k], position_id: sp.positions[i].id,
       orientation: reversed && randomBelow(2) === 1 ? 'reversed' : 'upright'}))});
@@ -710,6 +731,15 @@ $('cats').onclick = e => { if (e.target.dataset.k != null) { cat = e.target.data
 $('grid').onclick = e => { const b = e.target.closest('.tile'); if (b) detail(byId[b.dataset.id]); };
 $('s').oninput = renderCat;
 renderCat();
+$('deck-choice').addEventListener('change', e => {
+  if (pk || (reading && !$('session').hidden)) { $('deck-choice').value = deckId; return; }
+  deckId = initialDeck(e.target.value, null);
+  try { localStorage.setItem('taro.deck', deckId); } catch {}
+  const url = new URL(location.href);
+  if (url.searchParams.has('deck')) { url.searchParams.set('deck', deckId); history.replaceState(history.state, '', url); }
+  applyDeck();
+  renderCat(); dealDeck(true);
+});
 </script>
 <!-- Cloudflare Web Analytics -->
 <script>
