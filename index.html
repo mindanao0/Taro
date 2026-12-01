@@ -23,6 +23,7 @@
 <link rel="preload" as="fetch" href="data/cards.public.json" crossorigin>
 <link rel="preload" as="fetch" href="data/spreads.json" crossorigin>
 <link rel="preload" as="fetch" href="data/position_meanings_major.json" crossorigin fetchpriority="low">
+<link rel="modulepreload" href="scripts/deck-art.mjs">
 <link rel="modulepreload" href="scripts/reading-core.mjs">
 <link rel="modulepreload" href="scripts/reading-guide.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,6 +235,59 @@ dialog::backdrop{background:#000c}
   html{scroll-behavior:auto}
   .slot.deal,.slot.pop,.card.just .front,.card.just .front::after{animation:none}.card,.dc,.fc,.fc::before{transition:none}.pickhead.closing::after{animation:none;width:100%}
 }
+/* Christmas Wish season: keep the reading controls and card layout unchanged. */
+@font-face{
+  font-family:"Noto Serif Thai";src:url("assets/christmas-wish/fonts/noto-serif-thai.ttf") format("truetype");
+  font-weight:100 900;font-display:swap;unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC
+}
+:root[data-deck="christmas-wish"]{
+  --bg:#0c2119;--text:#fff0cf;--dim:#e3d1ac;--line:#d5ad6060;--gold:#f1cb82;
+  --display:Georgia,"Noto Serif Thai","IBM Plex Sans Thai",serif;
+  --sans:"Noto Sans Thai","IBM Plex Sans Thai",system-ui,sans-serif;
+  --wine:#782a38;--pine:#102820
+}
+.christmas-hero{display:none}
+[data-deck="christmas-wish"] body{
+  background:
+    radial-gradient(circle at 34% 20%,#fff3cb88 0 1px,transparent 1.8px) 0 0/132px 193px,
+    radial-gradient(circle at 72% 61%,#fff8dd99 0 1px,transparent 1.7px) 23px 18px/113px 177px,
+    radial-gradient(circle at 12% 43%,#ffe8ba88 0 1px,transparent 1.8px) 1px 27px/107px 157px,
+    radial-gradient(ellipse at 50% 18%,#345748,#15332a 51%,var(--bg) 100%) var(--bg)
+}
+[data-deck="christmas-wish"] .top{background:var(--pine);border-bottom:1px solid var(--line);padding-bottom:8px}
+[data-deck="christmas-wish"] .top nav{font-weight:600}
+[data-deck="christmas-wish"] .ask{gap:14px;padding-top:30px}
+[data-deck="christmas-wish"] .christmas-hero{display:grid;justify-items:center;gap:6px;margin:0 0 6px}
+.christmas-ornament{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:1.1rem;line-height:1}
+.christmas-ornament::before,.christmas-ornament::after{content:"";width:clamp(32px,13vw,72px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.christmas-ornament::after{transform:scaleX(-1)}
+.christmas-hero h2{margin:2px 0 0;color:#ffe6b5;font:italic 400 clamp(2.1rem,10.4vw,4.7rem)/1.12 Georgia,serif;letter-spacing:-.035em}
+.christmas-hero p{margin:2px 0 0;color:var(--dim);font:400 clamp(.95rem,4.3vw,1.25rem)/1.65 "Noto Serif Thai",var(--sans)}
+[data-deck="christmas-wish"] .q{
+  background:var(--pine);border:1px solid #a7915f;border-radius:7px;
+  font:400 clamp(1rem,4.6vw,1.6rem)/1.45 "Noto Serif Thai",var(--sans);padding:9px 8px
+}
+[data-deck="christmas-wish"] .q::placeholder,[data-deck="christmas-wish"] .finder input::placeholder{color:var(--dim);font-style:normal;opacity:1}
+[data-deck="christmas-wish"] .q:focus,[data-deck="christmas-wish"] .finder input:focus{outline:2px solid var(--gold);outline-offset:2px}
+[data-deck="christmas-wish"] #spreads{min-height:130px;gap:7px}
+[data-deck="christmas-wish"] .pick{
+  border:1px solid #92835b;border-radius:7px;background:var(--pine);color:var(--text);
+  min-height:40px;padding:6px 8px;gap:6px;font-size:clamp(.8rem,3.3vw,1rem)
+}
+[data-deck="christmas-wish"] .pick svg{width:22px;height:22px}
+[data-deck="christmas-wish"] .pick:hover{border-color:var(--gold)}
+[data-deck="christmas-wish"] .pick:has(input:checked){background:#eed39f;border-color:var(--text);color:var(--bg)}
+[data-deck="christmas-wish"] .deck-btn{gap:10px;margin-top:0}
+[data-deck="christmas-wish"] .deck-btn span.t{
+  border:1px solid var(--gold);border-radius:7px;background:var(--wine);color:var(--text);
+  padding:5px 24px;font-size:1.12rem;font-weight:600;box-shadow:0 10px 22px #0005
+}
+[data-deck="christmas-wish"] .deck-btn:hover span.t{background:#92384a}
+[data-deck="christmas-wish"] .front,[data-deck="christmas-wish"] .tile img,
+[data-deck="christmas-wish"] dialog,[data-deck="christmas-wish"] .num{background:var(--pine)}
+[data-deck="christmas-wish"] #cat{padding-top:24px}
+@media(min-width:560px){[data-deck="christmas-wish"] #spreads{min-height:88px}}
+@media(min-width:890px){[data-deck="christmas-wish"] #spreads{min-height:40px}}
 </style>
 </head>
 <body>
@@ -249,6 +303,11 @@ dialog::backdrop{background:#000c}
 
 <section id="read">
   <form class="ask" id="ask">
+    <div class="christmas-hero">
+      <span class="christmas-ornament" aria-hidden="true">✧</span>
+      <h2>Christmas Wish</h2>
+      <p>คืนหิมะพราว เปิดไพ่เพื่อทบทวนใจ</p>
+    </div>
     <input class="q" id="q" type="text" aria-label="คำถามของฉัน" placeholder="คุณอยากถามอะไรกับไพ่" autocomplete="off">
     <fieldset class="picks" id="spreads"><legend class="sr">รูปแบบการวาง</legend></fieldset>
     <p class="note">สำรับที่ใช้ตอนนี้: <strong id="active-deck">Gothic Ivory Rose</strong> · <a class="link" href="./christmas-wish/">รู้จัก Christmas Wish</a></p>
@@ -310,14 +369,17 @@ let canonicalCards, cards, byId, spreads, PM, reading, shown = new Set(), cat = 
 let deckId = seasonalDeck();
 function applyDeck() {
   const deck = DECKS[deckId];
+  document.documentElement.dataset.deck = deckId;
   $('active-deck').textContent = deck.name;
   $('catalog-deck').textContent = deck.name;
   document.documentElement.style.setProperty('--back', 'url("' + deck.back + '")');
   document.documentElement.style.setProperty('--card-aspect', String(1 / deck.heightPerWidth));
+  if (!canonicalCards) return;
   cards = canonicalCards.map(c => artFor(deckId, c));
   byId = Object.fromEntries(cards.map(c => [c.id, c]));
 }
 
+applyDeck();
 try {
   const [c, s, pm] = await Promise.all(['data/cards.public.json', 'data/spreads.json', 'data/position_meanings_major.json']
     .map(u => fetch(u).then(r => r.json()).catch(e => { if (!u.includes('position_meanings')) throw e; })));
@@ -730,7 +792,7 @@ $('cats').onclick = e => { if (e.target.dataset.k != null) { cat = e.target.data
 $('grid').onclick = e => { const b = e.target.closest('.tile'); if (b) detail(byId[b.dataset.id]); };
 $('s').oninput = renderCat;
 renderCat();
-// Keep artwork fixed while a reading is active, even over Bangkok midnight.
+// Keep artwork and theme fixed while a reading is active, even over Bangkok midnight.
 function refreshSeason() {
   if (pk || (reading && !$('session').hidden) || $('dlg').open) return;
   const next = seasonalDeck();
