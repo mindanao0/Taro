@@ -221,6 +221,9 @@ dialog::backdrop{background:#000c}
 .x:hover{color:var(--text)}
 
 .foot{margin-top:72px}
+.site-links{max-width:var(--wrap);margin:0 auto;padding:28px var(--gut) 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;font-size:.9rem}
+.site-links a{color:var(--dim);text-decoration:none}
+.site-links a:hover{color:var(--gold)}
 
 @media(max-width:860px){
   main,.top{padding-left:18px;padding-right:18px}
@@ -354,6 +357,17 @@ dialog::backdrop{background:#000c}
 </section>
 
 </main>
+
+<nav class="site-links" aria-label="อ่านเพิ่ม">
+  <a href="/cards/">ความหมายไพ่ 78 ใบ</a>
+  <a href="/pairs/">ไพ่คู่</a>
+  <a href="/articles/">บทความ</a>
+  <a href="/topics/love.html">ความรัก</a>
+  <a href="/topics/work.html">การงาน</a>
+  <a href="/topics/money.html">การเงิน</a>
+  <a href="/topics/health.html">สุขภาพ</a>
+  <a href="/christmas-wish/">Christmas Wish</a>
+</nav>
 
 <dialog id="dlg"><button class="x" id="dx" aria-label="ปิด">✕</button><div id="dbody"></div></dialog>
 
